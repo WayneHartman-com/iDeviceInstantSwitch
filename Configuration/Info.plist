@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSHomeKitUsageDescription</key>
+    <string>Show your iDevices by room and authorize pairing on the wall switch you select.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Find and connect to your selected iDevices wall switch over Wi-Fi.</string>
+    <key>NSBonjourServices</key>
+    <array><string>_hap._tcp</string></array>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>Find nearby Instant Switches while their blue light is flashing.</string>
+    <key>CFBundleDisplayName</key>
+    <string>Instant Switch</string>
+</dict>
+</plist>

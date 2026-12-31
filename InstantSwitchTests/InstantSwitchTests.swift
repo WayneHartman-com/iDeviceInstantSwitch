@@ -11,14 +11,37 @@ import IDeviceKit
                        room: "Kitchen", roomID: room, model: "IDEV0008", firmware: "1.9.11",
                        reachable: true, manufacturer: "iDevices LLC")
         }
-        let rows = DeviceRoom.group([device("Lamp 11", home), device("Lamp 2", home), device("Light", UUID())])
-        #expect(rows.map(\.title) == ["A · Kitchen", "B · Kitchen"])
-        #expect(rows.first?.devices.map(\.name) == ["Lamp 2", "Lamp 11"])
+        let other = UUID()
+        let inventory = HomeInventory(snapshot: [device("Lamp 11", home), device("A · Lamp 2", home), device("Light", other)])
+        let homes = inventory.deviceHomes
+        #expect(homes.map(\.name) == ["A", "B"])
+        #expect(homes.flatMap(\.rooms).map(\.title) == ["Kitchen", "Kitchen"])
+        #expect(homes.first?.rooms.first?.devices.map(\.displayName) == ["Lamp 2", "Lamp 11"])
+        #expect(inventory.candidateRooms(in: other).flatMap(\.devices).map(\.name) == ["Light"])
+        #expect(inventory.candidateRooms(in: UUID()).isEmpty)
+    }
+
+    @Test func displayNamesPreserveOriginalHomeKitValues() {
+        let home = UUID(), room = UUID()
+        func device(_ name: String) -> WallDevice {
+            WallDevice(id: UUID(), name: name, home: "Cabin", homeID: home, room: "Den", roomID: room,
+                       model: "IDEV0008", firmware: "1.9.11", reachable: true, manufacturer: "iDevices LLC")
+        }
+        for name in ["Cabin · Porch", "CABIN: Porch", "Cabin – Porch", "Cabin Porch"] {
+            let entry = device(name)
+            #expect(entry.displayName == "Porch")
+            #expect(entry.name == name)
+        }
+        for name in ["Cabin", "Cabin · ", "Cabinet lighting", "Outside Cabin", "Porch"] {
+            #expect(device(name).displayName == name)
+        }
+        #expect(DeviceHome.group([device("Lamp"), device("Lamp 2")]).count == 1)
     }
     @Test func emptyAndFilteredRooms() {
         #expect(DeviceRoom.group([]).isEmpty)
         #if DEBUG
-        let rooms = HomeInventory(snapshot: WallDevice.samples).candidateRooms
+        let inventory = HomeInventory(snapshot: WallDevice.samples)
+        let rooms = inventory.candidateRooms(in: inventory.devices[0].homeID)
         #expect(rooms.map(\.title) == ["Kitchen"])
         #expect(rooms.first?.devices.count == 2)
         #endif

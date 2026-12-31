@@ -4,13 +4,16 @@ import SwiftUI
 /// One explicit user action per operation. No scan callback can initiate a write.
 struct PairingSheet: View {
     let home: HomeInventory
+    let homeID: UUID
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
     @State private var session: PairingSession
     @State private var address = ""
     @State private var confirmRestart = false
 
-    init(home: HomeInventory) {
+    init(home: HomeInventory, homeID: UUID) {
+        self.homeID = homeID
         self.home = home
         _session = State(initialValue: PairingSession(inventory: home))
     }
@@ -26,42 +29,29 @@ struct PairingSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            VStack(spacing: 0) {
                 if session.phase != .complete && session.phase != .failed {
                     ProgressView(value: Double(stepNumber), total: 4) {
-                        Text("Step \(stepNumber) of 4").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                        Text("Step \(stepNumber) of 4")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .contentTransition(.numericText(value: Double(stepNumber)))
                     }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0))
+                    .padding(.horizontal, 24)
+                    .padding(.top, 12)
+                    .tint(.teal)
+                    .transition(.opacity)
                 }
-                switch session.phase {
-                case .choose: choose
-                case .connecting: waiting("Checking the wall switch…", "Keep this device on the same local network.")
-                case .address: network
-                case .permission: permission
-                case .authorizing: waiting("Authorizing this app…", "Keep the app open while the switch verifies your controller.")
-                case .prepare: prepare
-                case .restarting: waiting("Restarting \(targetName)…", "Keep the app open while the wall switch reconnects to its saved remote. This can take about a minute.")
-                case .scan: scan
-                case .review: review
-                case .pairing: waiting("Pairing the remote…", "Keep both switches nearby. Confirmation can take up to a few minutes.")
-                case .complete: complete
-                case .failed:
-                    if session.canRescan {
-                        heading("antenna.radiowaves.left.and.right", "Pairing with \(targetName) stopped", session.message, color: .orange)
-                        if session.reverifying { existingRemoteStatus }
-                        if session.canReadSlots { SlotStatusSection(session: session) }
-                        action("Scan Again") { session.startScan() }
-                        Section { Button("Choose Another Wall Switch") { reset() } }
-                    } else {
-                        heading("exclamationmark.triangle", "Setup stopped", session.message, color: .orange)
-                        if session.canReadSlots { SlotStatusSection(session: session) }
-                        action("Start Again") { reset() }
-                    }
-                @unknown default:
-                    Text("Pairing unavailable")
+                ZStack {
+                    List { stepContent }
+                        .scrollContentBackground(.hidden)
+                        .id(session.phase)
+                        .transition(stepTransition)
                 }
+                .clipped()
             }
+            .background(Color(uiColor: .systemGroupedBackground))
+            .animation(reduceMotion ? nil : .smooth(duration: 0.27), value: session.phase)
             #if DEBUG
             .disabled(session.checkingSignal)
             #endif
@@ -87,8 +77,46 @@ struct PairingSheet: View {
         .presentationDetents([.large])
     }
 
+    private var stepTransition: AnyTransition {
+        guard !reduceMotion else { return .identity }
+        return .asymmetric(
+            insertion: .opacity.combined(with: .offset(y: 14)),
+            removal: .opacity.combined(with: .offset(y: -8))
+        )
+    }
+
+    @ViewBuilder private var stepContent: some View {
+        switch session.phase {
+        case .choose: choose
+        case .connecting: waiting("Checking the wall switch…", "Keep this device on the same local network.")
+        case .address: network
+        case .permission: permission
+        case .authorizing: waiting("Authorizing this app…", "Keep the app open while the switch verifies your controller.")
+        case .prepare: prepare
+        case .restarting: waiting("Restarting \(targetName)…", "Keep the app open while the wall switch reconnects to its saved remote. This can take about a minute.")
+        case .scan: scan
+        case .review: review
+        case .pairing: waiting("Pairing the remote…", "Keep both switches nearby. Confirmation can take up to a few minutes.")
+        case .complete: complete
+        case .failed:
+            if session.canRescan {
+                heading("antenna.radiowaves.left.and.right", "Pairing with \(targetName) stopped", session.message, color: .orange)
+                if session.reverifying { existingRemoteStatus }
+                if session.canReadSlots { SlotStatusSection(session: session) }
+                action("Scan Again") { session.startScan() }
+                Section { Button("Choose Another Wall Switch") { reset() } }
+            } else {
+                heading("exclamationmark.triangle", "Setup stopped", session.message, color: .orange)
+                if session.canReadSlots { SlotStatusSection(session: session) }
+                action("Start Again") { reset() }
+            }
+        @unknown default:
+            Text("Pairing unavailable")
+        }
+    }
+
     @ViewBuilder private var choose: some View {
-        let candidates = home.candidateRooms
+        let candidates = home.candidateRooms(in: homeID)
         if candidates.isEmpty {
             heading("lightswitch.off", "No compatible wall switches",
                     "Check that your \(HomeKitPrimary.supportedModel) is online in Apple Home and runs firmware \(HomeKitPrimary.supportedFirmware).")
@@ -101,7 +129,7 @@ struct PairingSheet: View {
                     ForEach(room.devices) { device in
                         Button { Task { await session.connect(to: device) } } label: {
                             HStack {
-                                Text(device.name).foregroundStyle(.primary)
+                                Text(device.displayName).foregroundStyle(.primary)
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
                             }
@@ -241,7 +269,7 @@ struct PairingSheet: View {
         action("Done") { dismiss() }
     }
 
-    private var targetName: String { session.target?.name ?? "the wall switch" }
+    private var targetName: String { session.target?.displayName ?? "the wall switch" }
 
     private func heading(_ symbol: String, _ title: String, _ detail: String, color: Color = .teal) -> some View {
         VStack(spacing: 12) {

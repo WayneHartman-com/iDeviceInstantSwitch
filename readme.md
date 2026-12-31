@@ -119,6 +119,6 @@ If your app already manages HomeKit accessories, you can use `HomeKitPrimary`, `
 
 Select the **InstantSwitch** scheme and an iOS simulator, then choose **Product → Test**. The suite includes framework, app, and UI tests. Live pairing requires physical hardware.
 
-## Use and warranty
+## License
 
-You are free to use this code. It is provided as is, without warranty or guarantee of fitness for a particular purpose. You are responsible for any changes to your devices and their pairings.
+IDeviceKit and the InstantSwitch reference app are licensed under the [BSD 3-Clause License](LICENSE).

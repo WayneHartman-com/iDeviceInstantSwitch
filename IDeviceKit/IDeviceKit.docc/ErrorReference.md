@@ -29,7 +29,7 @@ Distinguish local validation errors, device replies and system failures before d
 | `invalidResponse` | Unexpected frame length, type, sequence, service data or response. Check firmware compatibility. |
 | `rejected(code)` | Inspect the numeric vendor status below. The operation that reported it matters. |
 | `deviceStatus(operation, code)` | Use the displayed operation to distinguish controller verification, the pairing request and the remote result. |
-| `noConfirmation` | HomeKit did not confirm the association. Test the paddles before trying again. |
+| `noConfirmation` | HomeKit did not confirm the association. Test both ends of the rocker before trying again. |
 | `replacementIncomplete` | A removal was confirmed, then the incoming ID remained absent. A vacancy may remain. |
 
 Errors from HomeKit, cancellation and system cryptography can propagate intact. Preserve their domain and code. A transport failure after a removal can also leave a vacancy. Check actual state before doing anything else.

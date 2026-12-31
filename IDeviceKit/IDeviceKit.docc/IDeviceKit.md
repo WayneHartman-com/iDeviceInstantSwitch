@@ -6,7 +6,7 @@ Pair a battery-powered iDevices Instant Switch with a wired switch already in Ap
 
 The tested primary is the iDevices IDEV0008 Wall Switch running 1.9.11. The host selects an authorized HomeKit accessory. This framework manages local discovery, controller authentication, Bluetooth advertisements, the two peer entries and readback. It contains no views and makes no cloud requests.
 
-The owner confirmed that both paddles worked after pairing from the iPhone XS. Review <doc:HardwareEvidence> before testing on a switch with existing remotes.
+The owner confirmed that both ends of the rocker worked after pairing from the iPhone XS. Review <doc:HardwareEvidence> before testing on a switch with existing remotes.
 
 ### Use the observable pairing workflow
 
@@ -75,7 +75,7 @@ With one occupied row the primary scans for the selected pairing ID before pairi
 
 ### Interpret the receipt
 
-The manager reads the two rows over HomeKit. It returns the one-based **actual** position. The firmware chooses placement. Even a free row does not guarantee every existing entry will survive. Check ``PairingReceipt/previousEntryChangedByDevice`` and test both paddles.
+The manager reads the two rows over HomeKit. It returns the one-based **actual** position. The firmware chooses placement. Even a free row does not guarantee every existing entry will survive. Check ``PairingReceipt/previousEntryChangedByDevice`` and test both ends of the rocker.
 
 | Before the request | Behavior |
 | --- | --- |
@@ -89,7 +89,7 @@ The current wall switch supplies both choices regardless of which controller pai
 
 Call `try await primary.remoteSlotReport()` to inspect both lists without scanning, removing or pairing. This read-only report shows a status on a specific row only for an exact ID match. It identifies disagreements separately. Refreshing a report never retries a command.
 
-Only one operation per primary can run in this process. Other controllers can still make changes. Registration, removal and addition are distinct writes. Cancellation and read failures do not undo them. After an ambiguous result, inspect the switch and test both paddles before attempting a new scan.
+Only one operation per primary can run in this process. Other controllers can still make changes. Registration, removal and addition are distinct writes. Cancellation and read failures do not undo them. After an ambiguous result, inspect the switch and test both ends of the rocker before attempting a new scan.
 
 ## Topics
 

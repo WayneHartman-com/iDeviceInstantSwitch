@@ -96,7 +96,7 @@ public enum PairingFailure: LocalizedError, Equatable, Sendable {
         case .unsupportedPrimary: "Pairing requires an iDevices IDEV0008 wall switch running firmware 1.9.11."
         case .addressUnavailable: "Check Local Network access and Wi-Fi, or enter the wall switch’s private IPv4 address."
         case .identityMismatch: "The wall switch could not be authenticated. Check the selected device and its address."
-        case .noConfirmation: "The wall switch hasn’t confirmed this remote. Test both paddles before trying again."
+        case .noConfirmation: "The wall switch hasn’t confirmed this remote. Test both ends of the rocker before trying again."
         case .replacementIncomplete: "The previous remote was removed. The new one could not be confirmed. Test it before retrying."
         case .registrationAlreadyAttempted: "This app already registered with this switch. Reconnect to verify its access."
         case .authorizationRequired: "Authorize this app on the selected wall switch before pairing."
@@ -135,7 +135,7 @@ public enum PairingFailure: LocalizedError, Equatable, Sendable {
             default:
                 "Check the wall switch connection before trying again."
             }
-        case 0x801f, 0x8803: "The switch timed out. Check the paddles before retrying."
+        case 0x801f, 0x8803: "The switch timed out. Check both ends of the rocker before retrying."
         default: "The switch rejected the request."
         }
         let source = operation.map { $0.rawValue + " · " } ?? ""

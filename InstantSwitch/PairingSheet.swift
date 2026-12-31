@@ -11,6 +11,7 @@ struct PairingSheet: View {
     @State private var session: PairingSession
     @State private var address = ""
     @State private var confirmRestart = false
+    @State private var showingRemoteGuide = false
 
     init(home: HomeInventory, homeID: UUID) {
         self.homeID = homeID
@@ -63,6 +64,7 @@ struct PairingSheet: View {
                 }
             }
             .interactiveDismissDisabled(session.phase.working)
+            .sheet(isPresented: $showingRemoteGuide) { InstantSwitchGuide() }
             .alert("Restart \(targetName)?", isPresented: $confirmRestart) {
                 Button("Cancel", role: .cancel) {}
                 Button("Restart") { Task { await session.restartPrimary() } }
@@ -163,23 +165,33 @@ struct PairingSheet: View {
     }
 
     @ViewBuilder private var prepare: some View {
-        heading("light.beacon.min", "Look for a flashing blue light",
-                "Bring the portable Instant Switch close to \(targetName). Leave the wired switch alone.", color: .blue)
-            .task { await session.checkReverification() }
+        VStack(spacing: 12) {
+            Text("Look for a flashing blue light")
+                .font(.title2.bold()).accessibilityAddTraits(.isHeader)
+            Text("Bring the remote close to \(targetName). If it’s new, pull the battery tab on the back.")
+                .foregroundStyle(.secondary)
+            RemoteDiagram()
+            Text("When the light flashes blue, scan without pressing any buttons.")
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .listRowBackground(Color.clear)
+        .task { await session.checkReverification() }
         if session.reverifying { existingRemoteStatus }
-        if session.canReadSlots { SlotStatusSection(session: session) }
         Section {
-            Text("For a new remote, pull the battery tab. If the light is already flashing blue, you’re ready.")
-            DisclosureGroup("No blue light?") {
-                Text("On the portable remote, press Pairing Reset (button 7) to restart pairing mode. Resetting a paired remote can break its current link.")
+            Button {
+                showingRemoteGuide = true
+            } label: {
+                Label("No blue light? View light guide", systemImage: "questionmark.circle")
             }
         }
         action("Scan for Instant Switches") { session.startScan() }
+        if session.canReadSlots { SlotStatusSection(session: session) }
     }
 
     private var existingRemoteStatus: some View {
         Section("Existing remote unreachable") {
-            Text("\(targetName) is trying to reconnect to a saved remote. Press a paddle on that remote to wake it, then check again. Leave the flashing remote in pairing mode.")
+            Text("\(targetName) is trying to reconnect to a saved remote. Press the rocker on that remote to wake it, then check again. Leave the flashing remote in pairing mode.")
             Button("Check Again") {
                 Task { await session.checkReverification() }
             }
@@ -262,7 +274,7 @@ struct PairingSheet: View {
 
     @ViewBuilder private var complete: some View {
         heading("checkmark.circle.fill", session.receipt?.wasAlreadyPaired == true ? "Already paired" : "Instant Switch paired",
-                "Press the upper paddle to turn on \(targetName), then the lower paddle to turn it off.", color: .green)
+                "Press the top of the rocker to turn on \(targetName), then the bottom to turn it off.", color: .green)
         if session.receipt?.existingPairingChanged == true {
             Section { Text("An existing pairing changed. Check your other remotes too.") }
         }

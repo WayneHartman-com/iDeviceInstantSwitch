@@ -45,14 +45,14 @@ Register the result listener before sending command 24. The first result notific
 
 ## Live result on 30 December 2026
 
-**The independent Mac client paired the remote.** The owner confirmed both the upper and lower paddle operated the intended light. No explicit remove operation or factory reset was sent.
+**The independent Mac client paired the remote.** The owner confirmed both ends of the rocker operated the intended light. No explicit remove operation or factory reset was sent.
 
 | Observation | Evidence |
 |---|---|
 | Initial state | One of two slots occupied. New advertised ID absent. |
 | First attempt | Request accepted. A 25-byte type 9, subtype 6 notification had a different address. The original strict matcher timed out. Three reads still showed the previous ID. The owner reported restarting discovery around this attempt. The cause of the failure is undetermined. |
 | Fresh scan and second attempt | Request accepted. A 23-byte type 9, subtype 6 notification carried a six-byte address different from the requested ID and result zero. |
-| Confirmation | Three separate HomeKit reads showed the fresh advertised ID in slot 1, IID 10. The previous ID was gone. Slot 2 remained empty. Both paddles worked. |
+| Confirmation | Three separate HomeKit reads showed the fresh advertised ID in slot 1, IID 10. The previous ID was gone. Slot 2 remained empty. Both ends of the rocker worked. |
 
 The original client displayed a timeout even after the successful device event because it waited for the result address to match. In this first trial the requested ID appeared directly in the table. The over-the-air exchange between the primary and the remote was not captured.
 
@@ -76,7 +76,7 @@ HomeKit reads at samples 1, 3, 6 and 10 showed the original table unchanged. The
 
 ### Recovery with one saved remote and one vacancy
 
-The second primary repeatedly returned 6 (`MasterReverifying`) in `087CE302`. Its saved remote showed 1 (`NotReachable`) in key 1 of `087CE303` and failed the owner's paddle test. A normal authenticated family 1 command 7 returned zero. The original table remained unchanged. About 17 seconds later the primary returned 3 (`MasterSwitch`) and the saved remote returned 6 (`Verified`). The two characteristics use different enums.
+The second primary repeatedly returned 6 (`MasterReverifying`) in `087CE302`. Its saved remote showed 1 (`NotReachable`) in key 1 of `087CE303` and failed the owner's rocker test. A normal authenticated family 1 command 7 returned zero. The original table remained unchanged. About 17 seconds later the primary returned 3 (`MasterSwitch`) and the saved remote returned 6 (`Verified`). The two characteristics use different enums.
 
 On a fresh verified connection the Mac requested a directed scan (25). The wall switch reported the selected pairing ID at −77 dBm. After the stop (26) succeeded, the Mac sent one command 24 at +5.30 s. The acknowledgement arrived at +5.31 s. At +32.82 s the result was zero and its token matched the scan's key 7 radio address. The table had two occupied rows. No removal or factory reset was sent. The owner confirmed both remotes operated the light independently.
 
@@ -92,9 +92,9 @@ Before removing a remote, verify that its pairing ID still appears in the status
 
 The removal request uses the pairing ID from `087CE303` key 9. The toggle mapping in `087CE304` key 1 is read separately. The two lists can differ. In the two-slot case the app requires two distinct IDs per list with at least one exact match. Matching the remaining pair by elimination is an inference. It displays both suffixes when they differ and rechecks the selected status, IDs, master state and full table before sending.
 
-After an earlier XS replacement attempt, both entries remained saved. Both remotes were unreachable, the primary reported state 1, and only the first ID matched across lists. After a normal restart the same table remained, both IDs matched, and state returned to 3. The original paddle worked again while the second entry remained unreachable. These observations do not establish which ID the switch accepted or why removal failed.
+After an earlier XS replacement attempt, both entries remained saved. Both remotes were unreachable, the primary reported state 1, and only the first ID matched across lists. After a normal restart the same table remained, both IDs matched, and state returned to 3. The original rocker worked again while the second entry remained unreachable. These observations do not establish which ID the switch accepted or why removal failed.
 
-After the revised app was installed on the XS, the owner reported successful pairing and verified both paddles. The final exchange was not captured, so the report confirms the outcome without establishing which protocol step resolved the earlier failure.
+After the revised app was installed on the XS, the owner reported successful pairing and verified both ends of the rocker. The final exchange was not captured, so the report confirms the outcome without establishing which protocol step resolved the earlier failure.
 
 ## Reproduction
 

@@ -11,7 +11,7 @@ This project began when the original iDevices app stopped initiating new pairing
 1. Open `InstantSwitch.xcodeproj` in Xcode and select the **InstantSwitch** scheme. Configure signing for your team and a bundle identifier with HomeKit enabled.
 2. Run on a physical iPhone or iPad with iOS or iPadOS 18 or later. Allow Home, Bluetooth, and local network access when prompted.
 3. Choose **+ → Add Instant Switch** and select the wired switch. If asked, review the authorization prompt before granting access.
-4. Place the portable switch near the wired switch. When its light flashes blue, scan and select it by name. Review the saved remotes, confirm the intended action, and test each paddle afterward.
+4. Place the portable switch near the wired switch. When its light flashes blue, scan and select it by name. Review the saved remotes, confirm the intended action, and test both ends of the rocker afterward.
 
 The framework currently accepts the **IDEV0008 Wall Switch running firmware 1.9.11**. The host device must be able to reach the switch on TCP port 50008. Access through a remote Home hub alone is insufficient.
 
@@ -82,7 +82,7 @@ struct AddRemote: View {
                     Button("Scan again") { session.startScan() }
                 }
             case .complete:
-                Text("Pairing confirmed. Test the paddles.")
+                Text("Pairing confirmed. Test both ends of the rocker.")
             case .address, .failed:
                 Text(session.message)
             default:
